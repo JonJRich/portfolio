@@ -304,6 +304,10 @@
     var x = 0, y = 0, toX = 0, toY = 0, on = false, raf = 0;
     var touched = null;       /* the held row whose preview a tap opened */
     var lastPointer = "";
+    /* Hover previews only where there's a real cursor. Phones send stray
+       mouse events after a tap, which would otherwise open and close them. */
+    var fine = window.matchMedia ? matchMedia("(hover: hover) and (pointer: fine)") : null;
+    function hovers(e) { return e.pointerType !== "touch" && !!(fine && fine.matches); }
 
     function place(cx, cy) {
       var w = box.offsetWidth, h = box.offsetHeight;
@@ -316,8 +320,9 @@
       card.style.transformOrigin = ox + " " + oy;
     }
 
-    /* A tap: centred on the finger and above it, where the hand isn't;
-       below it when there's no room above (under the fixed header). */
+    /* A tap: nearly the full width of the screen (16px either side, set in
+       main.css), above the finger where the hand isn't, or below it when
+       there's no room above (under the fixed header). */
     function placeTap(cx, cy) {
       var w = box.offsetWidth, h = box.offsetHeight;
       var vw = root.clientWidth, vh = window.innerHeight;
@@ -325,7 +330,7 @@
       var ceiling = (head ? Math.max(0, head.getBoundingClientRect().bottom) : 0) + EDGE;
       var top = cy - GAP - 12 - h, oy = "100%";
       if (top < ceiling) { top = cy + GAP + 18; oy = "0%"; }
-      toX = Math.max(EDGE, Math.min(cx - w / 2, vw - w - EDGE));
+      toX = Math.round((vw - w) / 2);
       toY = Math.max(EDGE, Math.min(top, vh - h - EDGE));
       card.style.transformOrigin = "50% " + oy;
     }
@@ -350,6 +355,7 @@
 
     function show(src, e, mark, tap) {
       if (!isText() || !src) return;            /* Text and Zine (Zine is Text plus print) */
+      box.classList.toggle("is-tap", !!tap);    /* sized before it's placed */
       stamp.textContent = mark || "";
       box.classList.toggle("is-stamped", !!mark);
       if (!images[src]) {
@@ -391,11 +397,11 @@
     }
 
     all(".tx-row[data-preview], .related-link").forEach(function (el) {
-      el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") show(source(el), e, el.getAttribute("data-stamp")); });
+      el.addEventListener("pointerenter", function (e) { if (hovers(e)) show(source(el), e, el.getAttribute("data-stamp")); });
       el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
+      el.addEventListener("pointerleave", function (e) { if (hovers(e) && !touched) hide(); });
       el.addEventListener("click", function (e) {
-        if (lastPointer === "touch" && el.classList.contains("tx-row--held")) {
+        if (el.classList.contains("tx-row--held") && (lastPointer === "touch" || !(fine && fine.matches))) {
           if (touched === el) { hide(); return; }   /* a second tap puts it away */
           show(source(el), e, el.getAttribute("data-stamp"), true);
           if (on) touched = el;

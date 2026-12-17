@@ -2140,6 +2140,9 @@ html[data-layout="text"] .tx-preview {
   aspect-ratio: 16 / 9;
   pointer-events: none;
 }
+/* tapped on a touch screen: nearly edge to edge, 16px in from either side
+   (capped at the text column, so a tablet doesn't get a giant card) */
+html[data-layout="text"] .tx-preview.is-tap { width: min(calc(100% - 32px), var(--tx-col)); }
 .tx-preview-card {
   position: relative;
   width: 100%;
