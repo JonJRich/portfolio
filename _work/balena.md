@@ -9,7 +9,7 @@ product_icon: /assets/images/icons/balenacloud.png
 permalink: /work/balena/
 case_study_type: long
 featured: false
-order: 3
+order: 1
 placeholders: false
 ground: "#DDF0F8"
 accent: "#48C0ED"
@@ -32,7 +32,6 @@ points:
 spine_title: "balena"
 spine_color: "#56646C"
 spine_ink: "#F1F3F2"
-related: sparx-assessments
 ---
 
 <section class="chapter chapter--plain" id="overview" markdown="1">

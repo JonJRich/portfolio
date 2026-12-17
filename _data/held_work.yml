@@ -1,0 +1,21 @@
+# Case studies that are written but held back from publication for now.
+# They keep a row on the homepage, with a hover preview, but no page to click through to.
+# The full write-ups are kept outside the site (see the 2026-12-06 backup folder).
+- product: "Sparx Assessments"
+  product_icon: /assets/images/icons/sparx-assessments.png
+  title: "Empowering teachers through data"
+  dek: "Designing a standalone platform for schools to enter and assess GCSE mock data, turning raw marks into clear and actionable national comparisons."
+  preview: /assets/images/Assessments-Hero-thumb.webp
+  skills:
+    - Product strategy
+    - Prototyping
+    - User research
+- product: "Sparx Science"
+  product_icon: /assets/images/icons/sparx-science.png
+  title: "Class-level insights when every student’s experience is unique"
+  dek: "Working with education leads to take a homework Insights page that offered little real insight and make it part of teachers’ weekly routine, with weekly reach up from 22% to 30%."
+  preview: /assets/images/Insights-Hero-thumb.webp
+  skills:
+    - Product design
+    - Data design
+    - Discovery

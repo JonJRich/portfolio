@@ -2,22 +2,18 @@
   The homepage: work, about, experience and notes in one column.
 {%- endcomment -%}
 {%- assign projects = site.work | sort: "order" -%}
-{%- assign total = projects | size | prepend: "0" | slice: -2, 2 -%}
 <div class="tx" id="tx">
 
   <section class="tx-section" id="tx-work" aria-labelledby="tx-work-heading">
     <hr class="tx-rule" data-tx>
     <div class="tx-head">
       <h2 id="tx-work-heading" class="section-kicker">Work</h2>
-      <p class="tx-aside tx-note" data-tx>Hand-picked highlights</p>
     </div>
     <ol class="tx-list">
       {%- for project in projects %}
-      {%- assign n = forloop.index | prepend: "0" | slice: -2, 2 -%}
       {%- assign minutes = project.reading_time | split: " " | first -%}
       <li class="tx-item{% if forloop.first %} tx-item--lead{% endif %}" data-tx>
         <a class="tx-row" href="{{ project.url | relative_url }}" data-preview="{% if site.placeholders and project.placeholders != false %}{{ '/assets/images/placeholder.svg' | relative_url }}{% else %}{{ project.image | replace: '.webp', '-thumb.webp' | relative_url }}{% endif %}">
-          <span class="tx-num" aria-hidden="true"><span data-tx-count>{{ n }}</span></span>
           <div class="tx-copy">
             {% include product.html item=project class="tx-product" %}
             <h3 class="tx-title">{{ project.home_title | default: project.title }}{% unless forloop.first %} <span class="tx-arrow" aria-hidden="true">&rarr;</span>{% endunless %}</h3>
@@ -30,6 +26,25 @@
         </a>
       </li>
       {%- endfor %}
+      {%- comment -%}
+        Held case studies: written, but not cleared for publication. A row and a
+        hover preview (stamped by layout.js from data-stamp), but nowhere to go.
+      {%- endcomment -%}
+      {%- assign held_label = "Under NDA" -%}
+      {%- for held in site.data.held_work %}
+      <li class="tx-item tx-item--held" data-tx>
+        <div class="tx-row tx-row--held" data-preview="{{ held.preview | relative_url }}" data-stamp="{{ held_label }}">
+          <div class="tx-copy">
+            {% include product.html item=held class="tx-product" %}
+            <h3 class="tx-title">{{ held.title }}</h3>
+            {%- if held.dek %}
+            <p class="tx-dek">{{ held.dek }}</p>
+            {%- endif %}
+            <p class="tx-meta"><span class="tx-held">{{ held_label }}<span class="visually-hidden">: this case study isn’t published yet</span></span>{%- for skill in held.skills %}<span>{{ skill }}</span>{%- endfor %}</p>
+          </div>
+        </div>
+      </li>
+      {%- endfor %}
     </ol>
   </section>
 
@@ -37,7 +52,6 @@
     <hr class="tx-rule" data-tx>
     <div class="tx-head">
       <h2 id="tx-about-heading" class="section-kicker">About</h2>
-      <p class="tx-aside tx-note" data-tx>From publishing to product</p>
     </div>
     <div class="tx-about">
       <p class="tx-lede" data-tx><span class="dropcap">I</span>’m currently a senior product designer at Sparx Learning, leading design across multiple products in their education portfolio.</p>
@@ -51,7 +65,6 @@
     <hr class="tx-rule" data-tx>
     <div class="tx-head">
       <h2 id="tx-experience-heading" class="section-kicker">Experience</h2>
-      <p class="tx-aside tx-note" data-tx>{{ 'now' | date: '%Y' | minus: 2013 }} years in design</p>
     </div>
     <ol class="tx-list tx-xp-list">
       {%- for job in site.data.experience %}
@@ -69,7 +82,6 @@
     <hr class="tx-rule" data-tx>
     <div class="tx-head">
       <h2 id="tx-blog-heading" class="section-kicker">Blog</h2>
-      <p class="tx-aside tx-note" data-tx>Notes on how I design</p>
     </div>
     <ol class="tx-list">
       {%- for post in site.posts %}

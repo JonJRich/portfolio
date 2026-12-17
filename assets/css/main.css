@@ -1747,15 +1747,6 @@ html[data-layout="text"] .intro {
 }
 .tx-head .section-kicker { margin: 0; }
 
-.tx-aside {
-  font-family: var(--mono);
-  font-size: var(--meta);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
 .tx-more:hover,
 .tx-more:focus-visible { color: var(--accent-text); }
 
@@ -1794,7 +1785,7 @@ html[data-layout="text"] [data-tx-count] { font-variant-numeric: tabular-nums; }
 
 .tx-row {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 0.25rem;
   align-items: baseline;
   padding-block: 0.95rem;
@@ -1809,7 +1800,6 @@ html[data-layout="text"] [data-tx-count] { font-variant-numeric: tabular-nums; }
 .tx-row:focus-visible { color: var(--text); }
 .tx-row:focus-visible { outline-offset: 4px; border-radius: 4px; }
 
-.tx-num,
 .tx-date {
   font-family: var(--mono);
   font-size: var(--meta);
@@ -1882,6 +1872,11 @@ html[data-layout="text"] [data-tx-count] { font-variant-numeric: tabular-nums; }
 }
 
 .tx-row--post { grid-template-columns: 6.75rem minmax(0, 1fr); }
+
+/* held case studies: listed and previewed, but not a link */
+.tx-row--held { cursor: default; }
+.tx-row--held:active { transform: none; }
+.tx-held { color: var(--accent-text); }
 
 /* a hovered row comes forward: its neighbours dim and it shifts a hair */
 @media (hover: hover) {
@@ -2175,6 +2170,48 @@ html[data-layout="text"] .tx-preview {
   transition: opacity 200ms var(--tx-ease-soft);
 }
 .tx-preview img.is-active { opacity: 1; }
+
+/* A held case study: a light accent wash over the preview, and its label as plain text in the middle. */
+.tx-preview-card::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--tx-ease-soft);
+}
+.tx-preview.is-stamped .tx-preview-card::after { opacity: 0.05; }
+.tx-preview.is-stamped .tx-preview-card { background: #fff; }
+.tx-preview.is-stamped img.is-active { opacity: 0.3; filter: blur(1.5px); }
+.tx-preview-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  font-family: var(--mono);
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+  /* a soft white halo, so the label reads over a busy screenshot without a box */
+  text-shadow:
+    0 0 14px rgba(255, 255, 255, 0.7),
+    0 0 30px rgba(255, 255, 255, 0.65),
+    0 0 50px rgba(255, 255, 255, 0.6),
+    0 0 80px rgba(255, 255, 255, 0.5);
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 120ms var(--tx-ease-soft);
+}
+.tx-preview.is-stamped .tx-preview-stamp {
+  opacity: 1;
+  transition: opacity 200ms var(--tx-ease-soft) 80ms;
+}
 
 /* ---- Arrivals (only while layout.js is running: html.tx-js) --------------
    Keep the list in step with RISE in /assets/js/layout.js. */
@@ -2750,9 +2787,6 @@ html[data-layout="text"] .case-body .pullquote--double { margin-block: 0; }
 .stat-num { white-space: nowrap; }
 .stats:has(.stat-num:is([data-long])) .stat-num { font-size: clamp(1.8rem, 1.5rem + 1vw, 2.3rem); }
 .stats--compact { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
-
-/* Homepage section asides that are a note, not a link: same mono as the links, no arrow. */
-.tx-note { margin: 0; }
 
 /* A quote in a post can name its speaker. */
 .prose blockquote footer {

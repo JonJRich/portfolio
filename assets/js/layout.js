@@ -138,7 +138,7 @@
     prepared = true;
     all(HEADS).forEach(function (heading) {
       /* The homepage title is two impressions, not a word at a time. */
-      if (heading.classList.contains("intro") && heading.querySelector(".intro-name")) {
+      if (heading.classList.contains("intro") && heading.querySelector(".intro-name, .intro-hi")) {
         heading.classList.add("tx-print");
         return;
       }
@@ -290,6 +290,10 @@
     var card = document.createElement("div");
     card.className = "tx-preview-card";
     box.appendChild(card);
+    /* A held case study's preview gets a rubber stamp over the image. */
+    var stamp = document.createElement("span");
+    stamp.className = "tx-preview-stamp";
+    card.appendChild(stamp);
     document.body.appendChild(box);
 
     var GAP = 14, EDGE = 10;
@@ -325,8 +329,10 @@
       if (x !== toX || y !== toY) raf = requestAnimationFrame(tick);
     }
 
-    function show(src, e) {
+    function show(src, e, mark) {
       if (!isText() || !src) return;            /* Text and Zine (Zine is Text plus print) */
+      stamp.textContent = mark || "";
+      box.classList.toggle("is-stamped", !!mark);
       if (!images[src]) {
         var img = document.createElement("img");
         img.alt = "";
@@ -364,7 +370,7 @@
     }
 
     all(".tx-row[data-preview], .related-link").forEach(function (el) {
-      el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") show(source(el), e); });
+      el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") show(source(el), e, el.getAttribute("data-stamp")); });
       el.addEventListener("pointermove", move);
       el.addEventListener("pointerleave", hide);
       el.addEventListener("click", hide);
