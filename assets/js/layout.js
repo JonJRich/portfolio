@@ -277,12 +277,15 @@
   /* -------------------------------------------------- preview on the cursor
      A work row shows its image with the image's top-left corner just below
      and to the right of the cursor. With no room on the right it flips to the
-     left; with no room below it sits above. */
+     left; with no room below it sits above.
+     On a touch screen there's no cursor, so a held case study (which has no
+     page to open) shows its preview on a tap instead. Tapping anywhere else,
+     tapping the row again, or scrolling puts it away. */
 
   var preview = null;
 
   function setUpPreview() {
-    if (preview || !window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (preview) return;
 
     var box = document.createElement("div");
     box.className = "tx-preview";
@@ -299,6 +302,8 @@
     var GAP = 14, EDGE = 10;
     var images = {};
     var x = 0, y = 0, toX = 0, toY = 0, on = false, raf = 0;
+    var touched = null;       /* the held row whose preview a tap opened */
+    var lastPointer = "";
 
     function place(cx, cy) {
       var w = box.offsetWidth, h = box.offsetHeight;
@@ -309,6 +314,20 @@
       toX = Math.max(EDGE, Math.min(left, vw - w - EDGE));
       toY = Math.max(EDGE, Math.min(top, vh - h - EDGE));
       card.style.transformOrigin = ox + " " + oy;
+    }
+
+    /* A tap: centred on the finger and above it, where the hand isn't;
+       below it when there's no room above (under the fixed header). */
+    function placeTap(cx, cy) {
+      var w = box.offsetWidth, h = box.offsetHeight;
+      var vw = root.clientWidth, vh = window.innerHeight;
+      var head = document.querySelector(".site-header");
+      var ceiling = (head ? Math.max(0, head.getBoundingClientRect().bottom) : 0) + EDGE;
+      var top = cy - GAP - 12 - h, oy = "100%";
+      if (top < ceiling) { top = cy + GAP + 18; oy = "0%"; }
+      toX = Math.max(EDGE, Math.min(cx - w / 2, vw - w - EDGE));
+      toY = Math.max(EDGE, Math.min(top, vh - h - EDGE));
+      card.style.transformOrigin = "50% " + oy;
     }
 
     /* Snap to whole device pixels: a layer sitting between pixels gets resampled,
@@ -329,7 +348,7 @@
       if (x !== toX || y !== toY) raf = requestAnimationFrame(tick);
     }
 
-    function show(src, e, mark) {
+    function show(src, e, mark, tap) {
       if (!isText() || !src) return;            /* Text and Zine (Zine is Text plus print) */
       stamp.textContent = mark || "";
       box.classList.toggle("is-stamped", !!mark);
@@ -344,21 +363,23 @@
       Object.keys(images).forEach(function (key) {
         images[key].classList.toggle("is-active", key === src);
       });
-      place(e.clientX, e.clientY);
-      if (!on) { x = toX; y = toY; paint(); }   /* arrive in place, then follow */
+      if (tap) placeTap(e.clientX, e.clientY);
+      else place(e.clientX, e.clientY);
+      if (!on || tap) { x = toX; y = toY; paint(); }   /* arrive in place, then follow */
       on = true;
       box.classList.add("is-on");
       if (!raf) raf = requestAnimationFrame(tick);
     }
 
     function move(e) {
-      if (!on) return;
+      if (!on || touched) return;               /* a tapped preview stays put */
       place(e.clientX, e.clientY);
       if (!raf) raf = requestAnimationFrame(tick);
     }
 
     function hide() {
       on = false;
+      touched = null;
       box.classList.remove("is-on");
     }
 
@@ -372,9 +393,23 @@
     all(".tx-row[data-preview], .related-link").forEach(function (el) {
       el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") show(source(el), e, el.getAttribute("data-stamp")); });
       el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", hide);
-      el.addEventListener("click", hide);
+      el.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
+      el.addEventListener("click", function (e) {
+        if (lastPointer === "touch" && el.classList.contains("tx-row--held")) {
+          if (touched === el) { hide(); return; }   /* a second tap puts it away */
+          show(source(el), e, el.getAttribute("data-stamp"), true);
+          if (on) touched = el;
+          return;
+        }
+        hide();
+      });
     });
+    /* Any touch outside the tapped row puts its preview away; so does scrolling. */
+    document.addEventListener("pointerdown", function (e) {
+      lastPointer = e.pointerType;
+      if (touched && !touched.contains(e.target)) hide();
+    }, true);
+    window.addEventListener("scroll", function () { if (touched) hide(); }, { passive: true });
     window.addEventListener("pagehide", hide);
 
     preview = { hide: hide };

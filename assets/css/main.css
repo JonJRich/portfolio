@@ -1876,6 +1876,10 @@ html[data-layout="text"] [data-tx-count] { font-variant-numeric: tabular-nums; }
 /* held case studies: listed and previewed, but not a link */
 .tx-row--held { cursor: default; }
 .tx-row--held:active { transform: none; }
+/* on a touch screen a held row is tapped to show its preview (layout.js) */
+@media (hover: none) {
+  .tx-row--held { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+}
 .tx-held { color: var(--accent-text); }
 
 /* a hovered row comes forward: its neighbours dim and it shifts a hair */
