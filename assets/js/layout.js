@@ -321,18 +321,17 @@
     }
 
     /* A tap: nearly the full width of the screen (16px either side, set in
-       main.css), above the finger where the hand isn't, or below it when
-       there's no room above (under the fixed header). */
-    function placeTap(cx, cy) {
+       main.css), centred over the tapped card; kept clear of the fixed
+       header and the bottom of the screen. */
+    function placeTap(row) {
       var w = box.offsetWidth, h = box.offsetHeight;
       var vw = root.clientWidth, vh = window.innerHeight;
       var head = document.querySelector(".site-header");
       var ceiling = (head ? Math.max(0, head.getBoundingClientRect().bottom) : 0) + EDGE;
-      var top = cy - GAP - 12 - h, oy = "100%";
-      if (top < ceiling) { top = cy + GAP + 18; oy = "0%"; }
+      var r = row.getBoundingClientRect();
       toX = Math.round((vw - w) / 2);
-      toY = Math.max(EDGE, Math.min(top, vh - h - EDGE));
-      card.style.transformOrigin = "50% " + oy;
+      toY = Math.round(Math.max(ceiling, Math.min(r.top + (r.height - h) / 2, vh - h - EDGE)));
+      card.style.transformOrigin = "50% 50%";
     }
 
     /* Snap to whole device pixels: a layer sitting between pixels gets resampled,
@@ -369,7 +368,7 @@
       Object.keys(images).forEach(function (key) {
         images[key].classList.toggle("is-active", key === src);
       });
-      if (tap) placeTap(e.clientX, e.clientY);
+      if (tap) placeTap(tap);                   /* tap: the row that was tapped */
       else place(e.clientX, e.clientY);
       if (!on || tap) { x = toX; y = toY; paint(); }   /* arrive in place, then follow */
       on = true;
@@ -403,7 +402,7 @@
       el.addEventListener("click", function (e) {
         if (el.classList.contains("tx-row--held") && (lastPointer === "touch" || !(fine && fine.matches))) {
           if (touched === el) { hide(); return; }   /* a second tap puts it away */
-          show(source(el), e, el.getAttribute("data-stamp"), true);
+          show(source(el), e, el.getAttribute("data-stamp"), el);
           if (on) touched = el;
           return;
         }
